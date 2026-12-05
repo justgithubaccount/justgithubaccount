@@ -46,8 +46,17 @@ class BuildTests(unittest.TestCase):
             lambda d: d['identity'].update(intro='hidden\x00value'),
             lambda d: d['identity'].update(intro='[injected](https://evil.example)'),
             lambda d: d.update(publication_state='PUBLIC'),
+            lambda d: d['upcoming'].update(status='PUBLIC'),
+            lambda d: d['upcoming'].update(repository='justgithubaccount/unapproved'),
+            lambda d: d['upcoming'].update(description='<script>'),
+            lambda d: d['upcoming'].update(id='unreviewed'),
             lambda d: d['projects'][0].update(title='x' * 2000),
             lambda d: d['projects'][0].update(evidence=['README.md?redirect=evil']),
+            lambda d: d['projects'][2]['evidence_explanations'].update({'README.md': '<script>'}),
+            lambda d: d['projects'][2]['evidence_explanations'].pop('README.md'),
+            lambda d: d['projects'][0]['evidence_explanations'].pop('README.md'),
+            lambda d: d['projects'][1]['evidence_explanations'].update({'Taskfile.yaml': '<script>'}),
+            lambda d: d['projects'][0]['evidence'].append('bad.md'),
         ]
         for mutate in mutations:
             with self.subTest(mutation=mutate), tempfile.TemporaryDirectory() as out:
@@ -56,6 +65,40 @@ class BuildTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.b.build(d, Path(out))
                 self.assertEqual(list(Path(out).iterdir()), [])
+
+    def test_fastapi_evidence_explains_exact_pinned_files(self):
+        project = self.data['projects'][2]
+        page = self.b.render(self.data)['site/index.html']
+        self.assertIn(project['evidence_summary'], page)
+        self.assertIn('How to verify: ' + project['verification_note'], page)
+        self.assertEqual(set(project['evidence_explanations']), set(project['evidence']))
+        for path, note in project['evidence_explanations'].items():
+            self.assertIn(self.b.evidence_url(project, path), page)
+            self.assertIn(note, page)
+
+    def test_unlinked_context_layer_is_not_a_published_project(self):
+        files = self.b.render(self.data)
+        html = files['site/index.html']
+        self.assertIn('id="context-layer"', html)
+        self.assertIn('Coming soon', html)
+        self.assertIn('Backstage', html)
+        self.assertIn('ContextRoot', html)
+        self.assertIn(self.data['upcoming']['boundary'], html)
+        self.assertIn('Upcoming engineering question', files['README.md'])
+        self.assertIn('Upcoming engineering question', files['site/llms.txt'])
+        self.assertEqual(len(self.b.structured(self.data)['@graph'][1]['hasPart']), 3)
+
+    def test_gitops_and_infra_evidence_at_pinned_revisions(self):
+        page = self.b.render(self.data)['site/index.html']
+        for project in self.data['projects'][:2]:
+            self.assertEqual(set(project['evidence_explanations']), set(project['evidence']))
+            self.assertIn(project['evidence_summary'], page)
+            self.assertIn('How to verify: ' + project['verification_note'], page)
+            for path, note in project['evidence_explanations'].items():
+                self.assertIn(self.b.evidence_url(project, path), page)
+                self.assertIn(note, page)
+        self.assertEqual(page.count('Source evidence &amp; project scope'), 3)
+        self.assertEqual(len(self.b.structured(self.data)['@graph'][1]['hasPart']), 3)
 
     def test_vector_assets_are_safe_and_described(self):
         files = self.b.render(self.data)
@@ -135,6 +178,27 @@ class BuildTests(unittest.TestCase):
         self.assertIn('assets/orbital.js', info['files'])
         self.assertNotIn('<script', files['README.md'])
         self.assertNotIn('orbital-static-helix', files['assets/hero.svg'])
+
+    def test_interactive_svg_chatgpt_handoff_is_public_only(self):
+        from urllib.parse import parse_qs, urlsplit
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        inline = ET.fromstring(page[page.index('<svg '):page.index('</svg>') + 6])
+        link = inline.find('.//{http://www.w3.org/2000/svg}a[@id="orbital-ai-link"]')
+        self.assertIsNotNone(link)
+        self.assertEqual(inline.attrib['role'], 'group')
+        self.assertEqual(link.attrib['href'], self.b.ask_ai_url())
+        self.assertEqual(link.attrib['target'], '_blank')
+        self.assertEqual(link.attrib['rel'], 'noopener noreferrer')
+        self.assertEqual(link.attrib['tabindex'], '0')
+        prompt = parse_qs(urlsplit(link.attrib['href']).query)['q'][0]
+        self.assertIn('https://justgithubaccount.github.io/llms.txt', prompt)
+        self.assertIn('https://github.com/justgithubaccount', prompt)
+        self.assertIn('Не используй память', prompt)
+        self.assertNotIn('orbital-ai-link', files['assets/hero.svg'])
+        self.assertIn('#orbital-ai-link:hover', files['site/styles.css'])
+        self.assertIn('#orbital-ai-link:focus-visible', files['site/styles.css'])
+        self.assertIn('prefers-reduced-motion:reduce', files['site/styles.css'])
 
     def test_only_inline_hero_has_transparent_background(self):
         files = self.b.render(self.data)
