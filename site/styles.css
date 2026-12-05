@@ -87,12 +87,29 @@ details[open] summary{color:var(--accent)}
 /* Pinned evidence descriptions follow source paths and remain readable on narrow screens. */
 .evidence li span{display:block;color:var(--muted);font-size:12px;line-height:1.6;padding-top:3px}
 
-/* Native SVG handoff: interactive only on hover or keyboard focus, never on load. */
-#orbital-ai-link{cursor:pointer}
-#orbital-ai-panel{transition:fill .2s ease,stroke .2s ease,stroke-width .2s ease}
-#orbital-ai-halo{transform-box:fill-box;transform-origin:center;pointer-events:none}
-#orbital-ai-link:hover #orbital-ai-panel,#orbital-ai-link:focus-visible #orbital-ai-panel{fill:#1e2850;stroke:#96dbf5;stroke-width:2.5}
-#orbital-ai-link:hover #orbital-ai-halo,#orbital-ai-link:focus-visible #orbital-ai-halo{animation:orbital-ai-pulse 1.35s ease-in-out infinite}
-@keyframes orbital-ai-pulse{0%,100%{opacity:.14;transform:scale(1)}50%{opacity:.42;transform:scale(1.14)}}
-@media(prefers-reduced-motion:reduce){#orbital-ai-panel{transition:none!important}#orbital-ai-halo{animation:none!important}}
-@media(forced-colors:active){#orbital-ai-link:focus-visible #orbital-ai-panel{stroke:Highlight}}
+/* Connected ecosystem: native links, opt-in drift and a stationary hover/focus target. */
+.orbital-art>svg{filter:drop-shadow(0 12px 30px rgba(98,95,190,.16))}
+.helix-control{left:32%;top:31%;width:36%;height:34%}
+.orbital-art svg a{cursor:pointer;text-decoration:none}
+.orbital-art svg a [id$="-halo"]{pointer-events:none;transition:opacity .2s ease}
+.orbital-art svg a [id$="-pill"],.orbital-art svg a [id$="-orb"]{transition:stroke .2s ease,stroke-width .2s ease}
+.orbital-art svg a:hover [id$="-orb"],.orbital-art svg a:focus-visible [id$="-orb"],.orbital-art svg a:hover [id$="-pill"],.orbital-art svg a:focus-visible [id$="-pill"]{stroke:#dbeaff;stroke-width:2.7}
+.orbital-art svg a:hover [id$="-halo"],.orbital-art svg a:focus-visible [id$="-halo"]{opacity:.42}
+.orbital-art svg a:focus-visible{outline:none}
+#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6{transform-box:fill-box;transform-origin:center}
+.is-interactive :is(#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6){animation:ecosystem-drift 14s ease-in-out infinite;animation-play-state:paused}
+.is-interactive #orbital-node-1{animation-delay:-0s}
+.is-interactive #orbital-node-2{animation-delay:-2s}
+.is-interactive #orbital-node-3{animation-delay:-4s}
+.is-interactive #orbital-node-4{animation-delay:-6s}
+.is-interactive #orbital-node-5{animation-delay:-8s}
+.is-interactive #orbital-node-6{animation-delay:-10s}
+.is-playing :is(#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6){animation-play-state:running}
+.orbital-art:has(svg a:hover) :is(#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6),.orbital-art:has(svg a:focus-visible) :is(#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6){animation-play-state:paused}
+@keyframes ecosystem-drift{0%,100%{transform:translate(0px,0px)}25%{transform:translate(6px,-7px)}50%{transform:translate(0px,-12px)}75%{transform:translate(-6px,-7px)}}
+.ecosystem-mobile-nav{display:none}
+.agents-preview{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;scroll-margin-top:24px}.agents-preview p:first-child{color:var(--accent);font-weight:600}
+@media(min-width:1001px){.hero{grid-template-columns:1fr 1.05fr}}
+@media(max-width:1000px){.hero{display:flex;flex-direction:column;align-items:stretch;gap:24px;min-height:0}.hero-visual{width:min(100%,540px);margin:0 auto}.orbital-art{max-height:none;max-width:none}.ecosystem-mobile-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:18px}.ecosystem-mobile-nav a{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;border:1px solid var(--line);border-radius:8px;font-size:12px;text-decoration:none}.ecosystem-mobile-nav a:hover,.ecosystem-mobile-nav a:focus-visible{border-color:var(--cyan)}}
+@media(prefers-reduced-motion:reduce){.orbital-art svg a [id$="-halo"],.orbital-art svg a [id$="-pill"],.orbital-art svg a [id$="-orb"]{transition:none!important}.is-interactive :is(#orbital-node-1,#orbital-node-2,#orbital-node-3,#orbital-node-4,#orbital-node-5,#orbital-node-6){animation:none!important}}
+@media(forced-colors:active){.orbital-art svg a:focus-visible [id$="-orb"],.orbital-art svg a:focus-visible [id$="-pill"]{stroke:Highlight;stroke-width:3}}

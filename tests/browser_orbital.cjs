@@ -97,7 +97,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.equal(await p.locator('.helix-control').isVisible(), false);
       assert.notEqual(await p.locator('#orbital-static-helix').getAttribute('visibility'), 'hidden');
       assert.equal(await p.locator('#orbital-field').getAttribute('transform'), null);
-      assert.equal(await p.locator('.orbital-art svg').getAttribute('role'), 'img');
+      assert.equal(await p.locator('.orbital-art svg').getAttribute('role'), 'group');
+      assert.equal(await p.locator('.orbital-art svg a').count(), 6);
+      assert.equal(await p.locator('#orbital-agents-link').getAttribute('href'), '#agents-preview');
     };
     for (const [width, height] of [[1440,1024], [1280,720]]) {
       await run(`desktop-${width}`, {viewport:{width,height}, ...(width === 1280 ? {recordVideo:{dir:path.join(output,'video'),size:{width:1280,height:720}}} : {})}, async p => {
