@@ -149,7 +149,7 @@ def website(d):
         evidence_summary = f'<p>{h(p["evidence_summary"])}</p>' if notes else ''
         verification_note = f'<p>How to verify: {h(p["verification_note"])}</p>' if notes else ''
         project_html.append(f'''<article class="project" id="{p['id']}">
-<div class="project-art"><img src="assets/art-{p['id']}.svg" alt="" width="600" height="640" loading="lazy"/></div>
+<div class="project-art">{art.project_artwork(p['id'], p['category'])}</div>
 <div class="project-copy"><p class="project-category"><span>0{n}</span> {h(p['category'])}</p>
 <h3>{h(p['title'])}</h3><p class="question">{h(p['problem'])}</p><p>{h(p['description'])}</p>
 <ul class="tags" aria-label="Technologies">{''.join(f'<li>{h(t)}</li>' for t in p['tags'])}</ul>

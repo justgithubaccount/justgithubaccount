@@ -101,6 +101,62 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.equal(await p.locator('.orbital-art svg a').count(), 6);
       assert.equal(await p.locator('#orbital-agents-link').getAttribute('href'), '#agents-preview');
     };
+    // Project movement must change the actual nodes, not just a travelling dash.
+    for (const width of [1440, 390, 320]) {
+      await run(`project-motion-${width}`, {viewport:{width,height:844}}, async p => {
+        for (const kind of ['k8s','infra','fastapi']) {
+          const card = p.locator('#'+kind+' .project-art');
+          await card.scrollIntoViewIfNeeded();
+          await p.waitForFunction(k => document.querySelector('#'+k+' .project-art').classList.contains('is-project-visible'),kind);
+          const evidence = await card.evaluate(el => {
+            const panel = el.querySelector('[id$="-node-1-halo"] + rect');
+            const icon = el.querySelector('[id$="-node-1-halo"] ~ path');
+            const nodes = [1,2,3].map(i => el.querySelector('[id$="-node-'+i+'-halo"] + rect'));
+            const animations = nodes.map(n => n.getAnimations()[0]);
+            const iconAnimation = icon.getAnimations()[0];
+            const signal = el.querySelector('[id$="-signal-1"]').getAnimations()[0];
+            if (animations.some(a=>!a) || !iconAnimation || !signal) throw Error('missing project animation');
+            const play = getComputedStyle(panel).animationPlayState;
+            const duration = animations[0].effect.getTiming().duration;
+            const sample = t => {
+              for (const a of [...animations,iconAnimation,signal]) a.currentTime=t*duration;
+              return {fills:nodes.map(n=>getComputedStyle(n).fill),
+                icon:getComputedStyle(icon).strokeWidth};
+            };
+            const phases = [0.14, 0.473333, 0.806666].map(sample);
+            const idle = sample(.35);
+            return {play,duration,phases,idle};
+          });
+          assert.equal(evidence.play,'running');
+          assert.equal(evidence.duration,{k8s:18000,infra:21000,fastapi:24000}[kind]);
+          for (let i=0;i<3;i++) {
+            const fills=evidence.phases[i].fills;
+            assert.notEqual(fills[i],fills[(i+1)%3],kind+' sequential node activation');
+          }
+          assert.notEqual(evidence.phases[0].icon,evidence.idle.icon,kind+' icon changes');
+          assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+          await card.screenshot({path:path.join(output,`project-${kind}-${width}.png`)});
+        }
+        await p.locator('h1').scrollIntoViewIfNeeded();
+        await p.waitForFunction(()=>!document.querySelector('#fastapi .project-art').classList.contains('is-project-visible'));
+        assert.equal(await p.locator('#project-fastapi-node-1-halo').evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
+        await p.locator('#k8s .project-art').scrollIntoViewIfNeeded();
+        await p.waitForFunction(()=>document.querySelector('#k8s .project-art').classList.contains('is-project-visible'));
+        await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+        assert.equal(await p.locator('#project-k8s-node-1-halo').evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
+        await p.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});
+        await p.emulateMedia({reducedMotion:'reduce'});
+        assert.equal(await p.locator('#project-k8s-node-1-halo').evaluate(e=>getComputedStyle(e).animationName),'none');
+      });
+    }
+    await run('project-no-js', {viewport:{width:390,height:844},javaScriptEnabled:false}, async p => {
+      assert.equal(await p.locator('.project-art.is-project-enhanced').count(),0);
+      assert.equal(await p.locator('#project-k8s-node-1-halo').evaluate(e=>getComputedStyle(e).animationName),'none');
+    });
+    await run('project-no-intersection-observer', {viewport:{width:1440,height:1024}}, async p => {
+      assert.equal(await p.locator('.project-art.is-project-enhanced').count(),0);
+      assert.equal(await p.locator('#project-k8s-node-1-halo').evaluate(e=>getComputedStyle(e).animationName),'none');
+    }, () => { window.IntersectionObserver=undefined; });
     await run('ecosystem-full-orbits', {viewport:{width:1440,height:1024}}, async p => {
       const node = p.locator('#orbital-node-1');
       await p.waitForFunction(() => getComputedStyle(document.getElementById('orbital-node-1')).animationName === 'ecosystem-orbit-1');

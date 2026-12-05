@@ -53,7 +53,7 @@ class AuditTests(unittest.TestCase):
             ('<main id="main">', '<main id="work">'),
             ('<body>', '<body><style>@import "https://evil.example/style.css";</style>'),
             ('<body>', '<body><meta http-equiv="refresh" content="0;url=https://evil.example"/>'),
-            ('<img src=', '<img srcset="https://evil.example/image.svg 2x" src='),
+            ('<body>', '<body><img src="assets/orbital.svg" srcset="https://evil.example/image.svg 2x" alt="" width="1" height="1"/>'),
             ('<body>', '<body><a href="#work" ping="https://evil.example/log">work</a>'),
         ]
         for before, after in mutations:
@@ -243,6 +243,31 @@ class AuditTests(unittest.TestCase):
                 def mutate(out):
                     p = out / 'index.html'
                     p.write_text(p.read_text().replace('</svg>', payload + '</svg>', 1))
+                self.mutate_export(mutate)
+
+    def test_inline_project_svg_is_scoped_and_inert(self):
+        prefix = '<svg id="project-k8s-art" '
+        payloads = (
+            '<a href="#work"><path/></a>', '<script>alert(1)</script>',
+            '<path onclick="alert(1)"/>', '<path style="fill:red"/>',
+            '<path fill="url(https://evil.example)"/>',
+            '<path id="project-k8s-title"/>', '<path id="orbital-title"/>',
+            '<animate attributeName="opacity"/>', '<foreignObject/>',
+        )
+        for payload in payloads:
+            with self.subTest(payload=payload):
+                def mutate(out):
+                    p = out / 'index.html'
+                    page = p.read_text()
+                    start = page.index(prefix)
+                    end = page.index('</svg>', start)
+                    p.write_text(page[:end] + payload + page[end:])
+                self.mutate_export(mutate)
+        for replacement in ('<svg id="project-unknown-art" ', '<svg id="project-infra-art" '):
+            with self.subTest(replacement=replacement):
+                def mutate(out):
+                    p = out / 'index.html'
+                    p.write_text(p.read_text().replace(prefix, replacement, 1))
                 self.mutate_export(mutate)
 
     def test_unexpected_script_file_is_rejected(self):

@@ -181,6 +181,28 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('<script', files['README.md'])
         self.assertNotIn('orbital-static-helix', files['assets/hero.svg'])
 
+    def test_project_art_is_shared_and_namespaced(self):
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        ns = '{http://www.w3.org/2000/svg}'
+        for p in self.data['projects']:
+            kind = p['id']
+            static = self.b.art.artwork(kind, p['category'])
+            inline = self.b.art.project_artwork(kind, p['category'])
+            self.assertEqual(static, files[f'site/assets/art-{kind}.svg'])
+            self.assertIn(inline, page)
+            self.assertIn(self.b.art.project_core(kind), files[f'assets/project-{kind}.svg'])
+            self.assertIn(self.b.art.project_core(kind), files[f'assets/project-{kind}-compact.svg'])
+            root = ET.fromstring(inline)
+            self.assertEqual(root.attrib['id'], f'project-{kind}-art')
+            self.assertEqual(root.attrib['viewBox'], '0 45 600 540')
+            self.assertTrue(all(n.attrib['id'].startswith(f'project-{kind}-')
+                                for n in root.iter() if 'id' in n.attrib))
+            self.assertEqual(len(root.findall('.//' + ns + 'a')), 0)
+            self.assertIn(f'id="project-{kind}-signal-1"', inline)
+            self.assertIn(f'id="project-{kind}-node-3-halo"', inline)
+        self.assertEqual(len({self.b.art.project_core(p['id']) for p in self.data['projects']}), 3)
+
     def test_interactive_svg_chatgpt_handoff_is_public_only(self):
         from urllib.parse import parse_qs, urlsplit
         files = self.b.render(self.data)
