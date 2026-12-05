@@ -16,8 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = 'https://justgithubaccount.github.io/'
 PROFILE_URL = 'https://github.com/justgithubaccount'
 SOURCES = {
-    'k8s': ('justgithubaccount/app-poly-gitops-k8s', {'README.md', 'clusters/dev/kustomization.yaml', 'clusters/smoke/kustomization.yaml'}),
-    'infra': ('justgithubaccount/app-poly-gitops-infra', {'README.md', 'terraform/timeweb/main.tf', '.github/workflows/timeweb-smoke.yaml'}),
+    'k8s': ('justgithubaccount/app-poly-gitops-k8s', {'README.md', 'clusters/dev/kustomization.yaml', 'clusters/smoke/kustomization.yaml', 'docs/architecture.md', 'tests/test_dev_contract.sh', 'scripts/validate_opa_manifests.py'}),
+    'infra': ('justgithubaccount/app-poly-gitops-infra', {'README.md', 'terraform/timeweb/main.tf', '.github/workflows/timeweb-smoke.yaml', 'docs/ARCHITECTURE.md', 'Taskfile.yaml', 'tests/test_ephemeral_smoke.sh'}),
     'fastapi': ('justgithubaccount/app-poly-gitops-fastapi', {'README.md', 'app/api.py', 'app/core/llm_client.py', 'tests/test_api.py', 'tests/test_observability.py'}),
 }
 
