@@ -121,17 +121,47 @@ Markdown preview does not prove the special profile or GitHub image proxy is liv
 The website intentionally uses the dark art direction in either OS theme. Standalone SVGs
 have their own opaque backgrounds and system fonts; no web fonts, external
 resources, raster payloads or vendor emblems are used. The website has one
-optional local script; Original Profile SVG assets remain static. Optional generated `assets/hero-animated.svg` adds three orbiting, manifest-derived public project categories to the desktop Profile hero. The `<picture>` fallback selects the original static hero when reduced motion is requested and the existing compact hero on mobile. No JavaScript or external resources are used in the README.
+optional local script; Original Profile SVG assets remain static. Optional generated `assets/hero-animated.svg` animates the six labeled ecosystem nodes along complete elliptical paths. The `<picture>` fallback selects the original static hero when reduced motion is requested and the existing compact hero on mobile. No JavaScript or external resources are used in the README.
 
 The decorative two-ring header mark rotates independently in CSS, one linear
 turn every 16 seconds from its existing -35° resting orientation. It starts on
 page load, including without JavaScript. Reduced motion disables it and restores
 the resting mark. Hero Play/Pause and Static artwork do not affect the header.
 
+## Connected ecosystem hero preview
+
+The inline hero and the desktop/compact Profile artwork share one generated
+vector composition: the original full-height braid and six understated orbital nodes.
+GitOps, Cloud and Apps navigate to existing pinned project sections. Context
+and Agents are explicitly marked SOON; Agents points to a small local
+exploratory-direction note, not a fourth source project or a runtime claim.
+The AI node retains the exact previously pinned public-source ChatGPT prompt.
+The mobile layout supplies larger HTML navigation targets; the README image
+cannot provide individually clickable SVG links, so it has a separate Markdown
+AI handoff. No new repository, source pin, private context or remote asset is
+introduced.
+
+The six icon nodes follow three differently tilted, eccentric ellipses on a
+slow 56-second CSS cycle. Projected depth changes node scale and opacity; a
+subtle foreground arc contrasts with the rear orbit line. The original tall
+braid, pedestal and glow are retained instead of enclosing them in a sphere.
+Compact labels remain readable, including the two SOON markers. Synchronized
+phases maintain clearance between node silhouettes. Website and desktop README
+share sampled trajectories; website hover/focus pauses the nodes. SVG links
+receive pointer input before the underlying helix slider. Helix Play/Pause
+remains independent; Static artwork stops both forms of hero motion. Reduced
+motion and no-JS website fallback remain stationary. The compact README is static.
+The audit now checks five exact local SVG fragment targets and one exact AI
+URL, plus actual fragment existence; standalone SVGs still reject links.
+No change to the pinned executable script is needed for the full CSS orbits.
+This preview changes no Pages deployment; visual acceptance and release are
+separate. Desktop and mobile browser regression tests should be run on the
+exact candidate before publication.
+
 ## Public-source ChatGPT handoff experiment
 
 A single link is drawn **inside the inline SVG on the website hero**. Hover
-and keyboard focus gently pulse the linked node with CSS; touch can activate the
+and keyboard focus highlight the linked node with CSS; touch can activate the
 same link. The SVG is a native link, not a JavaScript click handler. When users
 prefer reduced motion, the link remains visible without the pulse. The existing
 helix slider, drag, Play/Pause, and static fallback are unchanged.
@@ -142,7 +172,7 @@ The link **does not grant access** to private SELF/Notion/app data and cannot
 guarantee the ChatGPT account ignores its own connected context. A visitor may
 need to send the prefilled prompt; this URL format is an experimental deep link.
 
-A strict exception in audit.py allows one exact outbound link only within the
+A strict exception in audit.py allows one exact outbound AI link within the
 inline website SVG, pinned by ASK_AI_URL_SHA256 independently from export
 hashes. Standalone SVG assets and GitHub README images stay noninteractive,
 because SVG links embedded via img cannot be clicked. Any prompt edit must

@@ -98,6 +98,19 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit.audit_svg_text(static)
 
+    def test_ecosystem_svg_navigation_is_exact(self):
+        base = build.render(self.data)['site/index.html']
+        svg = base[base.index('<svg '):base.index('</svg>') + 6]
+        for mutated in (
+            svg.replace('href="#k8s"', 'href="#infra"', 1),
+            svg.replace('href="#agents-preview"', 'href="https://evil.example/"', 1),
+            svg.replace('id="orbital-context-link"', 'id="orbital-unreviewed-link"', 1),
+            svg.replace('href="#fastapi"', 'href="#fastapi" target="_blank"', 1),
+        ):
+            self.assertNotEqual(mutated, svg)
+            with self.assertRaises(ValueError):
+                audit.audit_svg_text(mutated, site_hero=True)
+
     def test_animated_profile_stylesheet_is_pinned_and_sanitized(self):
         with tempfile.TemporaryDirectory() as tmp:
             directory = Path(tmp) / 'assets'

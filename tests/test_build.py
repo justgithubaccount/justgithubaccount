@@ -118,10 +118,12 @@ class BuildTests(unittest.TestCase):
         self.assertIn('media="(max-width: 600px)" srcset="assets/hero-compact.svg"', files['README.md'])
         animated = files['assets/hero-animated.svg']
         self.assertEqual(animated.count('<style>'), 1)
-        self.assertEqual(animated.count('id="public-node-'), 3)
+        self.assertEqual(sum(f'id="public-node-{i}"' in animated for i in range(1, 7)), 6)
         self.assertIn('prefers-reduced-motion:reduce', animated)
-        for project in self.data['projects']:
-            self.assertIn(project['category'].split(' ', 1)[0].upper(), animated)
+        for label in ('GitOps', 'Cloud', 'Apps', 'Context', 'Agents', 'Ask ChatGPT'):
+            self.assertIn(label, animated)
+        self.assertEqual(animated.count('>SOON</text>'), 2)
+        self.assertNotIn('<a ', animated)
         self.assertEqual(files['assets/hero.svg'], self.b.art.hero(self.data))
 
     def test_draft_does_not_claim_a_live_website(self):
@@ -196,9 +198,90 @@ class BuildTests(unittest.TestCase):
         self.assertIn('https://github.com/justgithubaccount', prompt)
         self.assertIn('Не используй память', prompt)
         self.assertNotIn('orbital-ai-link', files['assets/hero.svg'])
-        self.assertIn('#orbital-ai-link:hover', files['site/styles.css'])
-        self.assertIn('#orbital-ai-link:focus-visible', files['site/styles.css'])
+        self.assertIn('svg a:hover', files['site/styles.css'])
+        self.assertIn('svg a:focus-visible', files['site/styles.css'])
+        self.assertIn('animation-play-state:paused', files['site/styles.css'])
         self.assertIn('prefers-reduced-motion:reduce', files['site/styles.css'])
+
+    def test_ecosystem_navigation_and_future_directions(self):
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        inline = ET.fromstring(page[page.index('<svg '):page.index('</svg>') + 6])
+        ns = {'s': 'http://www.w3.org/2000/svg'}
+        links = {a.attrib['id']: a.attrib for a in inline.findall('.//s:a', ns)}
+        self.assertEqual(len(links), 6)
+        for key, target in (('k8s', '#k8s'), ('infra', '#infra'), ('fastapi', '#fastapi'),
+                            ('context', '#context-layer'), ('agents', '#agents-preview')):
+            self.assertEqual(links[f'orbital-{key}-link']['href'], target)
+            self.assertIn(f'id="{target[1:]}"', page)
+            self.assertIn(f'href="{target}"', page)
+        self.assertIn('coming soon', links['orbital-agents-link']['aria-label'])
+        self.assertIn('coming soon', links['orbital-context-link']['aria-label'])
+        self.assertIn('not a published implementation', page)
+        self.assertIn('ecosystem-mobile-nav', page)
+        self.assertIn('Ask ChatGPT about my work', files['README.md'])
+        for name in ('assets/hero.svg', 'assets/hero-compact.svg', 'assets/hero-animated.svg'):
+            self.assertNotIn('<a ', files[name])
+        self.assertEqual(len(self.b.structured(self.data)['@graph'][1]['hasPart']), 3)
+
+    def test_six_nodes_follow_closed_separated_ellipses(self):
+        import math
+        import re
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        inline = ET.fromstring(page[page.index('<svg '):page.index('</svg>') + 6])
+        ns = {'s': 'http://www.w3.org/2000/svg'}
+        css = files['site/styles.css']
+        trajectories = {}
+        shapes = ((248, 100, 38), (254, 90, -32), (237, 154, 90),
+                  (237, 154, 90), (254, 90, -32), (248, 100, 38))
+        widths = (82, 76, 68, 88, 84, 124)
+        bottoms = (53, 53, 53, 61, 61, 53)
+        # The original full-height static braid, not the small sphere crop.
+        braid = inline.find('s:g[@id="orbital-static-helix"]', ns)
+        self.assertEqual(braid.attrib['transform'], 'translate(0 0)')
+        self.assertNotIn('orbital-core-halo', page)
+        for i, (rx, ry, tilt) in enumerate(shapes, 1):
+            node_id = f'orbital-node-{i}'
+            parent = next(g for g in inline.iter()
+                          if g.find(f's:g[@id="{node_id}"]', ns) is not None)
+            x, y = map(float, re.search(r'translate\(([^)]+)\)', parent.attrib['transform'])[1].split())
+            self.assertEqual(parent.find(f's:g[@id="{node_id}"]/s:g', ns).attrib['transform'], 'scale(.86)')
+            key = re.search(r'@keyframes ecosystem-orbit-' + str(i) + r'\{((?:[\d.]+%\{[^}]+\})+)\}', css)[1]
+            self.assertIn(key, files['assets/hero-animated.svg'])
+            samples = re.findall(r'([\d.]+)%\{transform:translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\);opacity:([\d.]+)\}', key)
+            self.assertEqual(len(samples), 73)
+            self.assertEqual(samples[0][:3], ('0', '0.00', '0.00'))
+            self.assertEqual(samples[-1][:3], ('100', '0.00', '0.00'))
+            self.assertEqual(samples[0][3:], samples[-1][3:])
+            a = math.radians(tilt)
+            trajectory = []
+            scales = []
+            for _, dx, dy, depth, opacity in samples:
+                px, py = x + float(dx), y + float(dy)
+                u, v = px - 300, py - 310
+                ex = u * math.cos(a) + v * math.sin(a)
+                ey = -u * math.sin(a) + v * math.cos(a)
+                self.assertAlmostEqual((ex / rx)**2 + (ey / ry)**2, 1, places=3)
+                self.assertTrue(.74 <= float(depth) <= 1.04)
+                self.assertTrue(.76 <= float(opacity) <= 1)
+                scales.append(float(depth))
+                s = .86 * float(depth)
+                half_width = max(41, widths[i - 1] / 2) * s
+                self.assertTrue(35 <= px - half_width and px + half_width <= 565)
+                self.assertTrue(35 <= py - 41 * s and py + bottoms[i - 1] * s <= 605)
+                radius = max(41, math.hypot(widths[i - 1] / 2, bottoms[i - 1])) * s + 2
+                trajectory.append((px, py, radius))
+            self.assertGreater(max(scales) - min(scales), .25)
+            self.assertGreater(math.dist(trajectory[0][:2], trajectory[36][:2]), 175)
+            trajectories[i] = trajectory
+        for frame in range(73):
+            for i in range(1, 7):
+                for j in range(i + 1, 7):
+                    a, b = trajectories[i][frame], trajectories[j][frame]
+                    self.assertGreater(math.dist(a[:2], b[:2]) - a[2] - b[2], 2.5)
+        self.assertIn('56s linear infinite', css)
+        self.assertIn('Nodes orbit automatically', page)
 
     def test_only_inline_hero_has_transparent_background(self):
         files = self.b.render(self.data)
@@ -210,8 +293,8 @@ class BuildTests(unittest.TestCase):
                              for node in inline.findall('.//s:rect', ns)))
         standalone = ET.fromstring(files['site/assets/orbital.svg'])
         self.assertEqual(standalone.find('s:rect', ns).attrib, backdrop)
-        # Removing the canvas is the only geometry change: glow, stars, orbits
-        # and helix remain byte-identical, including the inert first frame.
+        # The legacy standalone orbital asset retains its opaque canvas;
+        # the new inline ecosystem uses a transparent field.
         self.assertEqual(
             self.b.art.field('hero'),
             '<rect width="600" height="640" fill="#080c1c"/>'
