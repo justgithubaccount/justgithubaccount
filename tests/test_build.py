@@ -224,6 +224,47 @@ class BuildTests(unittest.TestCase):
             self.assertNotIn('<a ', files[name])
         self.assertEqual(len(self.b.structured(self.data)['@graph'][1]['hasPart']), 3)
 
+    def test_six_nodes_follow_closed_separated_ellipses(self):
+        import math
+        import re
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        inline = ET.fromstring(page[page.index('<svg '):page.index('</svg>') + 6])
+        ns = {'s': 'http://www.w3.org/2000/svg'}
+        css = files['site/styles.css']
+        starts = {}
+        trajectories = {}
+        for i, tilt in enumerate((-30, 30, 90, 90, 30, -30), 1):
+            node_id = f'orbital-node-{i}'
+            parent = next(g for g in inline.iter()
+                          if g.find(f's:g[@id="{node_id}"]', ns) is not None)
+            x, y = map(float, re.search(r'translate\(([^)]+)\)', parent.attrib['transform'])[1].split())
+            starts[i] = (x, y)
+            key = re.search(r'@keyframes ecosystem-orbit-' + str(i) + r'\{((?:[\d.]+%\{[^}]+\})+)\}', css)[1]
+            self.assertIn(key, files['assets/hero-animated.svg'])
+            samples = re.findall(r'([\d.]+)%\{transform:translate\((-?[\d.]+)px,(-?[\d.]+)px\)\}', key)
+            self.assertEqual(len(samples), 73)
+            self.assertEqual(samples[0], ('0', '0.00', '0.00'))
+            self.assertEqual(samples[-1], ('100', '0.00', '0.00'))
+            a = math.radians(tilt)
+            trajectory = []
+            for _, dx, dy in samples:
+                px, py = x + float(dx), y + float(dy)
+                u, v = px - 300, py - 310
+                ex = u * math.cos(a) + v * math.sin(a)
+                ey = -u * math.sin(a) + v * math.cos(a)
+                self.assertAlmostEqual((ex / 226)**2 + (ey / 190)**2, 1, places=3)
+                self.assertTrue(62 <= px <= 538 and 41 <= py <= 576)
+                trajectory.append((px, py))
+            self.assertGreater(math.dist(trajectory[0], trajectory[36]), 375)
+            trajectories[i] = trajectory
+        for frame in range(73):
+            for i in range(1, 7):
+                for j in range(i + 1, 7):
+                    self.assertGreater(math.dist(trajectories[i][frame], trajectories[j][frame]), 189)
+        self.assertIn('22s linear infinite', css)
+        self.assertIn('Nodes orbit automatically', page)
+
     def test_only_inline_hero_has_transparent_background(self):
         files = self.b.render(self.data)
         page = files['site/index.html']

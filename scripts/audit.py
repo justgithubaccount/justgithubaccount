@@ -186,7 +186,7 @@ def audit_svg(path):
                               match.group(1), re.I), 'External or escaped CSS resource')
         root = audit_svg_text(text.replace(match.group(0), '', 1))
         ids = {node.attrib.get('id') for node in root.iter()}
-        require({f'public-node-{i}' for i in range(1, 4)} <= ids,
+        require({f'public-node-{i}' for i in range(1, 7)} <= ids,
                 'Missing reviewed public project nodes')
         no_disclosure(text)
     else:
@@ -207,7 +207,7 @@ def audit_svg_text(text, *, site_hero=False):
     ids = {node.attrib['id'] for node in root.iter() if 'id' in node.attrib}
     require(len(ids) == sum('id' in node.attrib for node in root.iter()), 'Duplicate SVG id')
     allowed = {'svg', 'title', 'desc', 'defs', 'linearGradient', 'radialGradient', 'stop', 'path', 'rect', 'circle', 'ellipse', 'g', 'text'}
-    attributes = {'id', 'viewBox', 'role', 'aria-labelledby', 'x1', 'y1', 'x2', 'y2', 'offset', 'stop-color', 'stop-opacity', 'cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width', 'opacity', 'stroke-dasharray', 'rx', 'ry', 'x', 'y', 'width', 'height', 'transform', 'd', 'font-family', 'font-size', 'font-weight'}
+    attributes = {'id', 'viewBox', 'role', 'aria-labelledby', 'x1', 'y1', 'x2', 'y2', 'offset', 'stop-color', 'stop-opacity', 'cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width', 'opacity', 'stroke-dasharray', 'rx', 'ry', 'x', 'y', 'width', 'height', 'transform', 'd', 'font-family', 'font-size', 'font-weight', 'text-anchor'}
     links = []
     for node in root.iter():
         tag = node.tag.rsplit('}', 1)[-1]
@@ -230,6 +230,8 @@ def audit_svg_text(text, *, site_hero=False):
             if name == 'href' and tag == 'a':
                 continue  # Exact ChatGPT URL is already independently pinned.
             require(not re.search(r'https?:|data:|javascript:|@font-face', value), 'SVG external resource')
+            if name == 'text-anchor':
+                require(tag == 'text' and value in ('start', 'middle', 'end'), 'Unsupported SVG text anchor')
             if name in ('fill', 'stroke', 'stop-color'):
                 require(re.fullmatch(r'#[0-9a-fA-F]{3,8}|none|currentColor|url\(#[A-Za-z][\w-]*\)', value), 'Unsupported SVG paint value')
             for ref in re.findall(r'url\s*\(([^)]+)\)', value, re.I):

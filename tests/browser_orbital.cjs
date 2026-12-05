@@ -101,6 +101,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.equal(await p.locator('.orbital-art svg a').count(), 6);
       assert.equal(await p.locator('#orbital-agents-link').getAttribute('href'), '#agents-preview');
     };
+    await run('ecosystem-full-orbits', {viewport:{width:1440,height:1024}}, async p => {
+      const node = p.locator('#orbital-node-1');
+      await p.waitForFunction(() => getComputedStyle(document.getElementById('orbital-node-1')).animationName === 'ecosystem-orbit-1');
+      const transform = () => node.evaluate(e => getComputedStyle(e).transform);
+      const initial = await transform();
+      await sleep(350);
+      assert.notEqual(await transform(), initial, 'nodes orbit without pressing helix Play');
+      await p.keyboard.press('Tab');
+      await p.locator('#orbital-k8s-link').focus();
+      await p.waitForFunction(() => getComputedStyle(document.getElementById('orbital-node-1')).animationPlayState === 'paused');
+      const frozen = await transform();
+      await sleep(300);
+      assert.equal(await transform(), frozen, 'focus pauses the node trajectories');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction(() => location.hash === '#k8s');
+      await p.getByRole('button',{name:'Static artwork'}).click();
+      await staticVisible(p);
+      assert.equal(await node.evaluate(e => getComputedStyle(e).animationName), 'none');
+    });
     for (const [width, height] of [[1440,1024], [1280,720]]) {
       await run(`desktop-${width}`, {viewport:{width,height}, ...(width === 1280 ? {recordVideo:{dir:path.join(output,'video'),size:{width:1280,height:720}}} : {})}, async p => {
         const slider = p.getByRole('slider', {name:'Helix rotation'});

@@ -121,7 +121,7 @@ Markdown preview does not prove the special profile or GitHub image proxy is liv
 The website intentionally uses the dark art direction in either OS theme. Standalone SVGs
 have their own opaque backgrounds and system fonts; no web fonts, external
 resources, raster payloads or vendor emblems are used. The website has one
-optional local script; Original Profile SVG assets remain static. Optional generated `assets/hero-animated.svg` animates the six labeled ecosystem nodes with bounded drift. The `<picture>` fallback selects the original static hero when reduced motion is requested and the existing compact hero on mobile. No JavaScript or external resources are used in the README.
+optional local script; Original Profile SVG assets remain static. Optional generated `assets/hero-animated.svg` animates the six labeled ecosystem nodes along complete elliptical paths. The `<picture>` fallback selects the original static hero when reduced motion is requested and the existing compact hero on mobile. No JavaScript or external resources are used in the README.
 
 The decorative two-ring header mark rotates independently in CSS, one linear
 turn every 16 seconds from its existing -35° resting orientation. It starts on
@@ -141,12 +141,16 @@ cannot provide individually clickable SVG links, so it has a separate Markdown
 AI handoff. No new repository, source pin, private context or remote asset is
 introduced.
 
-The existing Play/Pause action opts into bounded orbital drift as well as core
-rotation. Hover/focus pauses node motion and strengthens the ring/label contrast.
-The static and reduced-motion modes remain useful without animated nodes.
+The six icon nodes follow three visible closed ellipses automatically on a
+22-second CSS cycle, in synchronized phases separated by 60 degrees. Compact
+labels sit beneath the icons, including the two SOON markers. The website and
+desktop README share the same sampled trajectories. Website hover/focus pauses
+all nodes for reliable clicking. Helix Play/Pause remains independent; Static
+artwork stops both forms of hero motion. Reduced motion and no-JS website
+fallback remain stationary. The existing compact README image is static.
 The audit now checks five exact local SVG fragment targets and one exact AI
 URL, plus actual fragment existence; standalone SVGs still reject links.
-The executable script digest is updated for the new core transform only.
+No change to the pinned executable script is needed for the full CSS orbits.
 This preview changes no Pages deployment; visual acceptance and release are
 separate. Desktop and mobile browser regression tests should be run on the
 exact candidate before publication.
