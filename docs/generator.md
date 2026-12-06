@@ -76,6 +76,27 @@ opening its separate Draft PR. Those hashes detect byte drift; they are not
 signatures or operator approval. Record the exact profile source commit in the
 website PR description after that commit exists remotely.
 
+## Google Search Console ownership verification
+
+The operator supplied the public HTML verification proof for the URL-prefix
+property `https://justgithubaccount.github.io/` on 6 December 2026.
+The generator emits the exact `google-site-verification` meta tag in the
+main page head for `RELEASE_APPROVED` only. It is intentionally absent from
+the `DRAFT` output and the historical Orbital study. This public tag is
+not an API key, analytics script, or Google account credential.
+
+The standalone export audit independently pins its SHA-256, rejects missing,
+duplicate, substituted, misplaced, and unexpected verification tags even if
+the file inventory is rehashed, and preserves the existing publication gates.
+Keep the tag across later exports; changes or removal require explicit
+operator review. Never edit the generated Pages HTML independently.
+
+After separately authorized source and Pages merges and deployment, check the
+live home page for the exact tag. The operator must then click Verify in Search
+Console, submit `sitemap.xml`, and use URL Inspection for the main page.
+A successful CI, deployment or tag presence does not establish Google ownership
+verification, crawl completion, search indexing or ranking.
+
 ## Upcoming directions
 
 The manifest `upcoming` entry is a public-facing editorial placeholder, with a strict

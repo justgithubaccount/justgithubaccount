@@ -143,6 +143,21 @@ class BuildTests(unittest.TestCase):
         self.assertIn('Allow: /', files['site/robots.txt'])
         self.assertIn('](https://justgithubaccount.github.io/)', files['README.md'])
 
+    def test_google_verification_only_in_release_homepage(self):
+        tag = '<meta name="google-site-verification" content="HzjcRlZNEaPVVaooUK261Btn1C2I0skP08BJ1F79vYE"/>'
+        for state in ('DRAFT', 'RELEASE_APPROVED'):
+            with self.subTest(state=state):
+                d = copy.deepcopy(self.data)
+                d['publication_state'] = state
+                files = self.b.render(d)
+                home = files['site/index.html']
+                head = home.split('</head>', 1)[0]
+                expected = int(state == 'RELEASE_APPROVED')
+                self.assertEqual(head.count(tag), expected)
+                self.assertEqual(home.count('google-site-verification'), expected)
+                self.assertNotIn('google-site-verification', files['site/orbital-study.html'])
+                self.assertNotIn('google-site-verification', files['README.md'])
+
     def test_check_is_readonly_and_detects_missing_modified_and_stale_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

@@ -16,6 +16,8 @@ import art
 ROOT = Path(__file__).resolve().parents[1]
 SITE_URL = 'https://justgithubaccount.github.io/'
 PROFILE_URL = 'https://github.com/justgithubaccount'
+# Public HTML proof for the operator's Google Search Console URL-prefix property.
+GOOGLE_SITE_VERIFICATION = 'HzjcRlZNEaPVVaooUK261Btn1C2I0skP08BJ1F79vYE'
 SOURCES = {
     'k8s': ('justgithubaccount/app-poly-gitops-k8s', {'README.md', 'clusters/dev/kustomization.yaml', 'clusters/smoke/kustomization.yaml', 'docs/architecture.md', 'tests/test_dev_contract.sh', 'scripts/validate_opa_manifests.py'}),
     'infra': ('justgithubaccount/app-poly-gitops-infra', {'README.md', 'terraform/timeweb/main.tf', '.github/workflows/timeweb-smoke.yaml', 'docs/ARCHITECTURE.md', 'Taskfile.yaml', 'tests/test_ephemeral_smoke.sh'}),
@@ -168,6 +170,9 @@ def website(d):
               'orbital_svg': art.interactive_artwork(ask_ai_url()), 'ask_ai_href': h(ask_ai_url()),
               'focus_title': h(i['focus_title']), 'focus_intro': h(i['focus_intro']),
               'robots': 'index, follow' if d['publication_state'] == 'RELEASE_APPROVED' else 'noindex, nofollow',
+              'google_verification_meta': (
+                  f'  <meta name="google-site-verification" content="{h(GOOGLE_SITE_VERIFICATION)}"/>\n'
+                  if d['publication_state'] == 'RELEASE_APPROVED' else ''),
               'json_ld': json.dumps(structured(d), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')}
     # Substitute once: manifest text cannot become a template instruction.
     return re.sub(r'\{\{(\w+)\}\}', lambda m: values[m[1]], template)
