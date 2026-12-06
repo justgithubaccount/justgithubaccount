@@ -181,6 +181,28 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('<script', files['README.md'])
         self.assertNotIn('orbital-static-helix', files['assets/hero.svg'])
 
+    def test_historical_orbital_study_preserves_sphere_and_links(self):
+        files = self.b.render(self.data)
+        study = files['site/orbital-study.html']
+        css = files['site/orbital-study.css']
+        home = files['site/index.html']
+        self.assertIn('href="orbital-study.html"', home)
+        self.assertIn('href="index.html"', study)
+        self.assertIn('id="orbital-core"', study)
+        self.assertIn('transform="translate(171 175) scale(.43)"', study)
+        self.assertIn('animation:ecosystem-drift 14s ease-in-out infinite', css)
+        self.assertNotIn('ecosystem-drift 14s', files['site/styles.css'])
+        self.assertNotIn('id="orbital-core"', home)
+        self.assertIn('noindex, nofollow', study)
+        for target in ('k8s', 'infra', 'fastapi', 'context-layer', 'agents-preview'):
+            self.assertEqual(study.count('href="index.html#' + target + '"'), 2)
+        self.assertEqual(study.count('href="' + self.b.h(self.b.ask_ai_url()) + '"'), 2)
+        self.assertIn('src="assets/orbital.js" defer', study)
+        self.assertEqual(study.count('<script '), 1)
+        self.assertNotIn('application/ld+json', study)
+        self.assertIn('orbital-study.html', files['site/build-info.json'])
+        self.assertIn('orbital-study.css', files['site/build-info.json'])
+
     def test_project_art_is_shared_and_namespaced(self):
         files = self.b.render(self.data)
         page = files['site/index.html']

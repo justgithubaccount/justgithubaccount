@@ -157,6 +157,43 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       assert.equal(await p.locator('.project-art.is-project-enhanced').count(),0);
       assert.equal(await p.locator('#project-k8s-node-1-halo').evaluate(e=>getComputedStyle(e).animationName),'none');
     }, () => { window.IntersectionObserver=undefined; });
+    for (const width of [1440,390,320]) {
+      await run(`historical-orbital-study-${width}`, {viewport:{width,height:844}}, async p => {
+        await p.locator('footer a[href="orbital-study.html"]').click();
+        await p.waitForURL('**/orbital-study.html');
+        assert.equal(await p.title(), 'Orbital study — Jenya');
+        assert.equal(await p.locator('#orbital-core').count(),1);
+        assert.equal(await p.locator('#orbital-static-helix').getAttribute('transform'),'translate(171 175) scale(.43)');
+        assert.equal(await p.locator('.orbital-art svg a').count(),6);
+        for (const [id,target] of [['k8s','k8s'],['infra','infra'],['fastapi','fastapi'],['context','context-layer'],['agents','agents-preview']]) {
+          assert.equal(await p.locator('#orbital-'+id+'-link').getAttribute('href'),'index.html#'+target);
+        }
+        assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+        const node=p.locator('#orbital-node-1');
+        await p.waitForFunction(()=>getComputedStyle(document.getElementById('orbital-node-1')).animationName==='ecosystem-drift');
+        assert.equal(await node.evaluate(e=>getComputedStyle(e).animationDuration),'14s');
+        assert.equal(await node.evaluate(e=>getComputedStyle(e).animationPlayState),'paused');
+        await p.getByRole('button',{name:'Play helix rotation'}).click();
+        await p.waitForFunction(()=>document.querySelector('#orbital').classList.contains('is-playing'));
+        const before=await geometry(p);
+        await sleep(200);
+        assert.notEqual(await geometry(p),before,'archived helix rotates when playing');
+        await p.getByRole('button',{name:'Pause helix rotation'}).click();
+        await p.getByRole('button',{name:'Static artwork'}).click();
+        assert.equal(await p.locator('.helix-control').isVisible(),false);
+        assert.equal(await node.evaluate(e=>getComputedStyle(e).animationName),'none');
+        await p.locator('header a[href="index.html"]').click();
+        await p.waitForURL('**/index.html');
+        assert.equal(await p.locator('#orbital-core').count(),0);
+        assert.equal(await p.title(),'Software. Infrastructure. Connected. — Jenya');
+      });
+    }
+    await run('historical-orbital-study-reduced-motion', {viewport:{width:390,height:844},reducedMotion:'reduce'}, async p => {
+      await p.goto(new URL('orbital-study.html',p.url()).href);
+      assert.equal(await p.locator('#orbital-core').count(),1);
+      assert.equal(await p.locator('#orbital-node-1').evaluate(e=>getComputedStyle(e).animationName),'none');
+      assert.equal(await p.locator('.helix-control').isVisible(),false);
+    });
     await run('ecosystem-full-orbits', {viewport:{width:1440,height:1024}}, async p => {
       const node = p.locator('#orbital-node-1');
       await p.waitForFunction(() => getComputedStyle(document.getElementById('orbital-node-1')).animationName === 'ecosystem-orbit-1');

@@ -199,6 +199,27 @@ class AuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.audit_site(out)
 
+    def test_historical_orbital_study_guard(self):
+        mutations = (
+            ('orbital-study.html', 'href="index.html#k8s"', 'href="https://evil.example/"'),
+            ('orbital-study.html', 'href="index.html#infra"', 'href="index.html#fastapi"'),
+            ('orbital-study.html', 'href="index.html"', 'href="index.html#missing"'),
+            ('orbital-study.html', 'noindex, nofollow', 'index, follow'),
+            ('orbital-study.html', '<script src="assets/orbital.js" defer>', '<script src="assets/orbital.js" defer onload="alert(1)">'),
+            ('orbital-study.html', 'id="orbital-node-1"', 'id="orbital-node-2"'),
+            ('orbital-study.css', '/*', '@import "https://evil.example/style.css"; /*'),
+            ('index.html', 'href="orbital-study.html"', 'href="index.html"'),
+            ('index.html', 'id="agents-preview"', 'id="missing-agents-preview"'),
+        )
+        for name, old, new in mutations:
+            with self.subTest(name=name, old=old):
+                def mutate(out):
+                    p = out / name
+                    text = p.read_text()
+                    self.assertIn(old, text)
+                    p.write_text(text.replace(old, new, 1))
+                self.mutate_export(mutate)
+
     def test_only_one_exact_local_script_tag_is_allowed(self):
         tag = '<script src="assets/orbital.js" defer></script>'
         replacements = [
