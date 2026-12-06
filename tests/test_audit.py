@@ -199,6 +199,47 @@ class AuditTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 audit.audit_site(out)
 
+    def test_google_verification_rejects_rehashed_tampering(self):
+        tag = '<meta name="google-site-verification" content="HzjcRlZNEaPVVaooUK261Btn1C2I0skP08BJ1F79vYE"/>'
+        mutations = (
+            ('index.html', tag, ''),
+            ('index.html', tag, tag + tag),
+            ('index.html', tag, tag.replace('HzjcRlZNEaPVVaooUK261Btn1C2I0skP08BJ1F79vYE', 'another-owner')),
+            ('index.html', tag, tag.replace('google-site-verification', 'GOOGLE-SITE-VERIFICATION')),
+            ('index.html', tag, tag.replace('/>', ' id="verification"/>')),
+            ('orbital-study.html', '</head>', tag + '</head>'),
+        )
+        for name, old, new in mutations:
+            with self.subTest(name=name, old=old, new=new):
+                def mutate(out):
+                    p = out / name
+                    text = p.read_text()
+                    self.assertIn(old, text)
+                    p.write_text(text.replace(old, new, 1))
+                self.mutate_export(mutate)
+
+        def relocate(out):
+            p = out / 'index.html'
+            text = p.read_text()
+            self.assertIn(tag, text)
+            p.write_text(text.replace(tag, '', 1).replace('<body>', '<body>' + tag, 1))
+        self.mutate_export(relocate)
+
+    def test_google_verification_absent_in_draft_export(self):
+        d = dict(self.data, publication_state='DRAFT')
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            build.export_pages(d, out)
+            audit.audit_site(out)
+            p = out / 'index.html'
+            tag = '<meta name="google-site-verification" content="HzjcRlZNEaPVVaooUK261Btn1C2I0skP08BJ1F79vYE"/>'
+            p.write_text(p.read_text().replace('</head>', tag + '</head>', 1))
+            info = json.loads((out / 'build-info.json').read_text())
+            info['files']['index.html'] = hashlib.sha256(p.read_bytes()).hexdigest()
+            (out / 'build-info.json').write_text(json.dumps(info))
+            with self.assertRaisesRegex(ValueError, 'Incorrect Google verification publication state'):
+                audit.audit_site(out)
+
     def test_historical_orbital_study_guard(self):
         mutations = (
             ('orbital-study.html', 'href="index.html#k8s"', 'href="https://evil.example/"'),
