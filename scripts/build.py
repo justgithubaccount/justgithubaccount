@@ -149,7 +149,7 @@ def website(d):
         evidence_summary = f'<p>{h(p["evidence_summary"])}</p>' if notes else ''
         verification_note = f'<p>How to verify: {h(p["verification_note"])}</p>' if notes else ''
         project_html.append(f'''<article class="project" id="{p['id']}">
-<div class="project-art"><img src="assets/art-{p['id']}.svg" alt="" width="600" height="640" loading="lazy"/></div>
+<div class="project-art">{art.project_artwork(p['id'], p['category'])}</div>
 <div class="project-copy"><p class="project-category"><span>0{n}</span> {h(p['category'])}</p>
 <h3>{h(p['title'])}</h3><p class="question">{h(p['problem'])}</p><p>{h(p['description'])}</p>
 <ul class="tags" aria-label="Technologies">{''.join(f'<li>{h(t)}</li>' for t in p['tags'])}</ul>
@@ -173,6 +173,14 @@ def website(d):
     return re.sub(r'\{\{(\w+)\}\}', lambda m: values[m[1]], template)
 
 
+def orbital_study(d):
+    # Frozen historical art; the only dynamic values are the manifest identity
+    # and the existing reviewed public-source AI handoff.
+    template = (ROOT / 'templates/orbital-study.html').read_text(encoding='utf-8')
+    values = {'name': h(d['identity']['name']), 'ask_ai_href': h(ask_ai_url())}
+    return re.sub(r'\{\{(\w+)\}\}', lambda m: values[m[1]], template)
+
+
 def json_text(value):
     return json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + '\n'
 
@@ -185,6 +193,8 @@ def render(data):
         files[f'assets/project-{p["id"]}.svg'] = art.card(p, n)
         files[f'assets/project-{p["id"]}-compact.svg'] = art.compact_card(p, n)
     files['site/index.html'] = website(d)
+    files['site/orbital-study.html'] = orbital_study(d)
+    files['site/orbital-study.css'] = (ROOT / 'templates/orbital-study.css').read_text(encoding='utf-8')
     files['site/styles.css'] = (ROOT / 'templates/styles.css').read_text(encoding='utf-8')
     files['site/assets/orbital.js'] = (ROOT / 'templates/orbital.js').read_text(encoding='utf-8')
     files['site/assets/orbital.svg'] = art.artwork('hero', 'Braided orbital field')
@@ -205,7 +215,7 @@ def render(data):
     info = {
         'schema_version': 'portfolio-export.v1', 'publication_state': d['publication_state'],
         'manifest_sha256': hashlib.sha256(json_text(d).encode()).hexdigest(),
-        'generator_sha256': hashlib.sha256(b''.join((ROOT / p).read_bytes() for p in ['scripts/build.py', 'scripts/art.py', 'templates/index.html', 'templates/styles.css', 'templates/orbital.js'])).hexdigest(),
+        'generator_sha256': hashlib.sha256(b''.join((ROOT / p).read_bytes() for p in ['scripts/build.py', 'scripts/art.py', 'templates/index.html', 'templates/styles.css', 'templates/orbital.js', 'templates/orbital-study.html', 'templates/orbital-study.css'])).hexdigest(),
         'files': {name[5:]: hashlib.sha256(body.encode()).hexdigest() for name, body in files.items() if name.startswith('site/')},
     }
     files['site/build-info.json'] = json_text(info)

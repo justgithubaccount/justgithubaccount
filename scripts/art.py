@@ -42,6 +42,114 @@ def constellation(width, height):
     return ''.join(f'<circle cx="{(i*137+29)%width}" cy="{(i*89+41)%height}" r="{1 if i%4 else 1.7}" fill="#9fafff" opacity="{.15+(i%5)*.1:.2f}"/>' for i in range(48))
 
 
+# Shared project diagrams. Flow is conceptual, not live status.
+PROJECT_LAYOUTS = {
+    "k8s": [
+        "Conceptual Git desired state, reconciliation controller and cluster. Signals illustrate flow, not live status.",
+        [
+            [
+                145,
+                210,
+                "Git / desired state",
+                "M-30 -30 H14 L30 -14 V18 H-30 Z M14 -30 V-14 H30 M-15 -12 V8 M-15 -2 L10 -16 M-15 8 L10 8"
+            ],
+            [
+                455,
+                210,
+                "Reconcile",
+                "M-26 -5 A27 27 0 0 1 21 -20 L30 -20 M30 -20 V-31 M26 5 A27 27 0 0 1 -21 20 L-30 20 M-30 20 V31"
+            ],
+            [
+                300,
+                433,
+                "Cluster",
+                "M0 -30 L25 -16 V12 L0 27 -25 12 V-16 Z M-25 -16 L0 -2 25 -16 M0 -2 V27 M0 -30 V-2"
+            ]
+        ],
+        [
+            "M145 210 C240 145 360 145 455 210",
+            "M455 210 C455 318 382 368 300 433"
+        ],
+        "M300 433 C218 368 145 318 145 210"
+    ],
+    "infra": [
+        "Conceptual provisioning, bootstrap and delivery layers. Signals illustrate sequence, not a running cloud environment.",
+        [
+            [
+                300,
+                150,
+                "Provisioning",
+                "M-30 -10 L0 -29 30 -10 0 9 Z M-30 -1 L0 18 30 -1 M-30 8 L0 27 30 8"
+            ],
+            [
+                300,
+                313,
+                "Bootstrap",
+                "M-28 -27 H28 V-6 H-28 Z M-28 0 H28 V21 H-28 Z M-19 -16 H-14 M-19 10 H-14 M4 -16 H19 M4 10 H19"
+            ],
+            [
+                300,
+                476,
+                "Delivery",
+                "M-26 -20 H26 V18 H-26 Z M0 -35 V5 M-12 -7 L0 5 12 -7 M-18 25 H18"
+            ]
+        ],
+        [
+            "M300 150 C186 200 186 263 300 313",
+            "M300 313 C414 363 414 426 300 476"
+        ],
+        ""
+    ],
+    "fastapi": [
+        "Conceptual browser interface, API and conversation state. Distinct request and response signals are illustrative, not telemetry.",
+        [
+            [
+                145,
+                210,
+                "Browser / UI",
+                "M-30 -26 H30 V20 H-30 Z M-30 -12 H30 M-21 -19 H-16 M-10 -19 H-5 M-18 -1 H18 M-18 9 H6"
+            ],
+            [
+                455,
+                210,
+                "API / service",
+                "M-12 -25 L-30 -3 -12 19 M12 -25 L30 -3 12 19 M7 -30 L-7 24"
+            ],
+            [
+                300,
+                433,
+                "State / dialog",
+                "M-29 -25 H29 V11 H1 L-14 25 V11 H-29 Z M-18 -12 H18 M-18 -2 H10"
+            ]
+        ],
+        [
+            "M145 210 C235 133 365 133 455 210",
+            "M455 210 C455 320 382 383 300 433"
+        ],
+        "M300 433 C218 383 145 320 145 210"
+    ]
+}
+
+PROJECT_COLORS = ('#69dbff', '#b5a4ff', '#d1a1ff')
+PROJECT_SURFACES = ('#294367', '#3d316a', '#432e5f')
+
+
+def project_core(kind):
+    _, nodes, edges, return_edge = PROJECT_LAYOUTS[kind]
+    parts = []
+    for i, d in enumerate(edges):
+        parts.append(f'<path d="{d}" fill="none" stroke="url(#strand)" stroke-width="2" opacity=".62"/><path id="signal-{i+1}" d="{d}" fill="none" stroke="{PROJECT_COLORS[i]}" stroke-width="3" stroke-dasharray="14 440" opacity=".8"/>')
+    if return_edge:
+        parts.append(f'<path d="{return_edge}" fill="none" stroke="url(#strand)" stroke-width="1.5" opacity=".44" stroke-dasharray="5 8"/>')
+        if kind == 'fastapi':
+            parts.append(f'<path id="signal-3" d="{return_edge}" fill="none" stroke="#d1a1ff" stroke-width="3" stroke-dasharray="14 440" opacity=".8"/>')
+    for i, (x, y, label, icon) in enumerate(nodes):
+        c, j = PROJECT_COLORS[i], i+1
+        mid = PROJECT_SURFACES[i]
+        parts.append(f'<g transform="translate({x} {y})"><defs><radialGradient id="node-{j}-surface" cx=".35" cy=".28" r=".80"><stop stop-color="{c}"/><stop offset=".38" stop-color="{mid}"/><stop offset=".83" stop-color="#131a35"/><stop offset="1" stop-color="{c}"/></radialGradient></defs><circle r="65" fill="{c}" opacity=".09"/><circle id="node-{j}-halo" r="61" fill="none" stroke="{c}" stroke-width="2" opacity=".18"/><circle id="node-{j}-core" r="53" fill="url(#node-{j}-surface)" stroke="{c}" stroke-width="1.5"/><path d="M-44 -20 C-34 -43 -7 -55 20 -44" fill="none" stroke="#eef0ff" stroke-width="1.6" opacity=".5"/><path id="node-{j}-icon" d="{icon}" fill="none" stroke="#eef0ff" stroke-width="2.5"/><text id="node-{j}-label" x="0" y="76" text-anchor="middle" fill="#e1e4ff" font-family="Arial, sans-serif" font-size="15">{escape(label)}</text><circle id="node-{j}-terminal" cx="0" cy="53" r="3" fill="{c}"/></g>')
+    return ''.join(parts)
+
+
 def field(kind='k8s', *, background=True):
     orbital = '''<circle cx="300" cy="310" r="224" fill="none" stroke="#525caa" opacity=".25"/>
 <circle cx="300" cy="310" r="190" fill="none" stroke="#454b8b" opacity=".28" stroke-dasharray="2 12"/>
@@ -55,26 +163,25 @@ def field(kind='k8s', *, background=True):
         for sign in (-1, 1):
             core += f'<path d="M300 526 C{300+sign*125} 485 {300+sign*60} 425 {300+sign*147} 399" fill="none" stroke="url(#strand)" opacity=".6"/>'
     else:
-        # Open, connected panels reinterpret the graph reference without vendor marks.
-        centers = {'k8s': [(155, 210), (390, 185), (300, 405)], 'infra': [(150, 225), (340, 310), (430, 430)], 'fastapi': [(165, 210), (360, 230), (270, 420)]}[kind]
-        core = ''
-        for a, b in zip(centers, centers[1:] + centers[:1]):
-            core += f'<path d="M{a[0]} {a[1]} L{b[0]} {b[1]}" stroke="url(#strand)" stroke-width="1.5" opacity=".65"/>'
-        for i, (x, y) in enumerate(centers):
-            core += f'<rect x="{x-58}" y="{y-40}" width="116" height="80" rx="10" fill="url(#panel)" stroke="url(#strand)"/>'
-            if kind == 'fastapi':
-                core += f'<path d="M{x-30} {y-9} h60 M{x-30} {y+5} h43 M{x-30} {y+19} h24" stroke="#b5b6ef" stroke-width="2"/>'
-            elif kind == 'infra':
-                core += f'<path d="M{x-28} {y+10} l28 -25 28 25 -28 16 z M{x-28} {y-2} l28 17 28 -17" fill="none" stroke="#b5b6ef" stroke-width="2"/>'
-            else:
-                core += f'<circle cx="{x}" cy="{y}" r="20" fill="none" stroke="#b5b6ef"/><path d="M{x-9} {y} h18 M{x} {y-9} v18" stroke="#b5b6ef"/>'
-            core += f'<circle cx="{x}" cy="{y+40}" r="3" fill="#8bdcff"/>'
+        core = project_core(kind)
     canvas = '<rect width="600" height="640" fill="#080c1c"/>' if background else ''
     return canvas + '<ellipse cx="300" cy="320" rx="300" ry="340" fill="url(#glow)"/>' + constellation(600, 640) + orbital + core
 
 
 def artwork(kind, title):
-    return shell(600, 640, title, 'Original orbital line art with luminous blue and violet connections on a deep navy field.', field(kind))
+    description = ('Original orbital line art with luminous blue and violet connections on a deep navy field.'
+                   if kind == 'hero' else PROJECT_LAYOUTS[kind][0])
+    return shell(600, 640, title, description, field(kind))
+
+
+def project_artwork(kind, title):
+    """Namespace the shared static artwork for its strictly scoped inline projection."""
+    if kind not in PROJECT_LAYOUTS:
+        raise ValueError('Unknown project artwork')
+    prefix = f'project-{kind}-'
+    svg = artwork(kind, title).replace('id="', f'id="{prefix}').replace('url(#', f'url(#{prefix}')
+    svg = svg.replace('aria-labelledby="title desc"', f'aria-labelledby="{prefix}title {prefix}desc"')
+    return svg.replace('<svg ', f'<svg id="{prefix}art" ', 1).replace('viewBox="0 0 600 640"', 'viewBox="0 45 600 540"', 1)
 
 
 # A single vector composition is used for the website and Profile image variants.

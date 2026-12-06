@@ -257,3 +257,40 @@ assertions; operator visual acceptance is still required.
 Stage 1 stops at the Profile Draft PR. Under this same task, export to Pages
 only after the operator separately approves/merges the source revision. No
 browser test, script digest or CI pass authorizes merge or publication.
+
+## Project visual language
+
+The three project illustrations use the shared project layout renderer in
+`scripts/art.py`. Git desired state/reconciliation/cluster, provisioning/bootstrap/
+delivery and UI/API/dialog state have different pictograms and paths, but share
+the same static orbital field, spherical node geometry and palette. Each node has a radial-gradient core, a halo, its own pictogram, and a label outside the sphere. Motion illustrates
+conceptual flow, not runtime status or telemetry. Standalone Profile SVGs and the
+exported static art remain inert. The three website SVGs have distinct scoped IDs
+and no links; the inline hero retains its original link contract. The audited
+export inventory is unchanged.
+
+Local CSS sequences the node brightness, pictogram, terminal, halo and outgoing signal (18/21/24 seconds). The reconciliation pictogram rotates only during its own phase. The
+independent IntersectionObserver in the reviewed local script pauses offscreen
+cards and hidden documents without scheduling animation frames. Reduced motion,
+no JavaScript or unavailable IntersectionObserver leaves a static illustration.
+The inline viewBox crops only peripheral background, not the meaningful nodes.
+The browser suite samples the three spherical core brightness phases and icon styles, checks all three diagrams on desktop and mobile, including hidden/offscreen pause, reduced motion and disabled JS. The accepted hero is not regenerated
+with changed geometry. This is a draft preview, not authorization to publish.
+
+## Historical orbital study
+
+`templates/orbital-study.html` preserves the first sphere composition (public
+commit `11ab628f8aeb79103bf86ae80c6aa20428812a45`, 5 December 2026).
+`templates/orbital-study.css` preserves that revision's original styles and
+14-second opt-in node drift. The two files are a historical visual snapshot,
+not a second editorial manifest. The same reviewed `assets/orbital.js` powers
+the original helix controls; no additional JavaScript or remote assets are
+introduced. Only the identity and existing reviewed AI link are substituted by
+the generator. The five SVG/mobile navigation links target the main profile
+sections, and the footer links to the study. The study is deliberately noindex
+and does not change the main canonical, sitemap or public-source metadata.
+
+Preview locally at `/orbital-study.html` using the existing HTTP server. The
+main page retains its accepted full-height helix and 56-second orbit. Export
+and audit require both study files and verify exact cross-page targets. Browser
+QA remains separate from the deterministic build and static audit.

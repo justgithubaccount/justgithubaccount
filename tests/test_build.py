@@ -181,6 +181,69 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn('<script', files['README.md'])
         self.assertNotIn('orbital-static-helix', files['assets/hero.svg'])
 
+    def test_historical_orbital_study_preserves_sphere_and_links(self):
+        files = self.b.render(self.data)
+        study = files['site/orbital-study.html']
+        css = files['site/orbital-study.css']
+        home = files['site/index.html']
+        self.assertIn('href="orbital-study.html"', home)
+        self.assertIn('href="index.html"', study)
+        self.assertIn('id="orbital-core"', study)
+        self.assertIn('transform="translate(171 175) scale(.43)"', study)
+        self.assertIn('animation:ecosystem-drift 14s ease-in-out infinite', css)
+        self.assertNotIn('ecosystem-drift 14s', files['site/styles.css'])
+        self.assertNotIn('id="orbital-core"', home)
+        self.assertIn('noindex, nofollow', study)
+        for target in ('k8s', 'infra', 'fastapi', 'context-layer', 'agents-preview'):
+            self.assertEqual(study.count('href="index.html#' + target + '"'), 2)
+        self.assertEqual(study.count('href="' + self.b.h(self.b.ask_ai_url()) + '"'), 2)
+        self.assertIn('src="assets/orbital.js" defer', study)
+        self.assertEqual(study.count('<script '), 1)
+        self.assertNotIn('application/ld+json', study)
+        self.assertIn('orbital-study.html', files['site/build-info.json'])
+        self.assertIn('orbital-study.css', files['site/build-info.json'])
+
+    def test_project_art_is_shared_and_namespaced(self):
+        files = self.b.render(self.data)
+        page = files['site/index.html']
+        ns = '{http://www.w3.org/2000/svg}'
+        for p in self.data['projects']:
+            kind = p['id']
+            static = self.b.art.artwork(kind, p['category'])
+            inline = self.b.art.project_artwork(kind, p['category'])
+            self.assertEqual(static, files[f'site/assets/art-{kind}.svg'])
+            self.assertIn(inline, page)
+            self.assertIn(self.b.art.project_core(kind), files[f'assets/project-{kind}.svg'])
+            self.assertIn(self.b.art.project_core(kind), files[f'assets/project-{kind}-compact.svg'])
+            root = ET.fromstring(inline)
+            self.assertEqual(root.attrib['id'], f'project-{kind}-art')
+            self.assertEqual(root.attrib['viewBox'], '0 45 600 540')
+            self.assertTrue(all(n.attrib['id'].startswith(f'project-{kind}-')
+                                for n in root.iter() if 'id' in n.attrib))
+            self.assertEqual(len(root.findall('.//' + ns + 'a')), 0)
+            self.assertIn(f'id="project-{kind}-signal-1"', inline)
+            self.assertIn(f'id="project-{kind}-node-3-halo"', inline)
+            # All three project nodes use the same spherical grammar. The
+            # original geometry, links and project-specific icons remain.
+            for j in range(1, 4):
+                prefix = f'project-{kind}-node-{j}'
+                core = root.find('.//' + ns + 'circle[@id="' + prefix + '-core"]')
+                halo = root.find('.//' + ns + 'circle[@id="' + prefix + '-halo"]')
+                surface = root.find('.//' + ns + 'radialGradient[@id="' + prefix + '-surface"]')
+                icon = root.find('.//' + ns + 'path[@id="' + prefix + '-icon"]')
+                label = root.find('.//' + ns + 'text[@id="' + prefix + '-label"]')
+                self.assertIsNotNone(core)
+                self.assertIsNotNone(halo)
+                self.assertIsNotNone(surface)
+                self.assertIsNotNone(icon)
+                self.assertIsNotNone(label)
+                self.assertEqual(core.attrib['fill'], 'url(#' + prefix + '-surface)')
+                self.assertEqual(core.attrib['r'], '53')
+                self.assertEqual(halo.attrib['r'], '61')
+                self.assertEqual(label.attrib['y'], '76')
+                self.assertIsNone(root.find('.//' + ns + 'rect[@id="' + prefix + '-halo"]'))
+        self.assertEqual(len({self.b.art.project_core(p['id']) for p in self.data['projects']}), 3)
+
     def test_interactive_svg_chatgpt_handoff_is_public_only(self):
         from urllib.parse import parse_qs, urlsplit
         files = self.b.render(self.data)
