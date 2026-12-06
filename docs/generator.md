@@ -263,18 +263,18 @@ browser test, script digest or CI pass authorizes merge or publication.
 The three project illustrations use the shared project layout renderer in
 `scripts/art.py`. Git desired state/reconciliation/cluster, provisioning/bootstrap/
 delivery and UI/API/dialog state have different pictograms and paths, but share
-the same static orbital field, panel geometry and palette. Motion illustrates
+the same static orbital field, spherical node geometry and palette. Each node has a radial-gradient core, a halo, its own pictogram, and a label outside the sphere. Motion illustrates
 conceptual flow, not runtime status or telemetry. Standalone Profile SVGs and the
 exported static art remain inert. The three website SVGs have distinct scoped IDs
 and no links; the inline hero retains its original link contract. The audited
 export inventory is unchanged.
 
-Local CSS sequences the node panel, pictogram, terminal, halo and outgoing signal (18/21/24 seconds). The reconciliation pictogram rotates only during its own phase. The
+Local CSS sequences the node brightness, pictogram, terminal, halo and outgoing signal (18/21/24 seconds). The reconciliation pictogram rotates only during its own phase. The
 independent IntersectionObserver in the reviewed local script pauses offscreen
 cards and hidden documents without scheduling animation frames. Reduced motion,
 no JavaScript or unavailable IntersectionObserver leaves a static illustration.
 The inline viewBox crops only peripheral background, not the meaningful nodes.
-The browser suite samples the three node phases and icon styles, checks all three diagrams on desktop and mobile, including hidden/offscreen pause, reduced motion and disabled JS. The accepted hero is not regenerated
+The browser suite samples the three spherical core brightness phases and icon styles, checks all three diagrams on desktop and mobile, including hidden/offscreen pause, reduced motion and disabled JS. The accepted hero is not regenerated
 with changed geometry. This is a draft preview, not authorization to publish.
 
 ## Historical orbital study

@@ -131,6 +131,7 @@ PROJECT_LAYOUTS = {
 }
 
 PROJECT_COLORS = ('#69dbff', '#b5a4ff', '#d1a1ff')
+PROJECT_SURFACES = ('#294367', '#3d316a', '#432e5f')
 
 
 def project_core(kind):
@@ -144,7 +145,8 @@ def project_core(kind):
             parts.append(f'<path id="signal-3" d="{return_edge}" fill="none" stroke="#d1a1ff" stroke-width="3" stroke-dasharray="14 440" opacity=".8"/>')
     for i, (x, y, label, icon) in enumerate(nodes):
         c, j = PROJECT_COLORS[i], i+1
-        parts.append(f'<g transform="translate({x} {y})"><ellipse cy="58" cx="0" rx="68" ry="15" fill="url(#glow)"/><rect x="-73" y="-55" width="146" height="116" rx="12" fill="#10152e" stroke="{c}" opacity=".28"/><rect id="node-{j}-halo" x="-76" y="-59" width="152" height="116" rx="14" fill="none" stroke="{c}" stroke-width="2" opacity=".18"/><rect x="-72" y="-55" width="144" height="108" rx="11" fill="url(#panel)" stroke="{c}" stroke-width="1.5"/><path d="{icon}" fill="none" stroke="{c}" stroke-width="2"/><text x="0" y="41" text-anchor="middle" fill="#e1e4ff" font-family="Arial, sans-serif" font-size="12">{escape(label)}</text><circle cx="0" cy="53" r="3" fill="{c}"/></g>')
+        mid = PROJECT_SURFACES[i]
+        parts.append(f'<g transform="translate({x} {y})"><defs><radialGradient id="node-{j}-surface" cx=".35" cy=".28" r=".80"><stop stop-color="{c}"/><stop offset=".38" stop-color="{mid}"/><stop offset=".83" stop-color="#131a35"/><stop offset="1" stop-color="{c}"/></radialGradient></defs><circle r="65" fill="{c}" opacity=".09"/><circle id="node-{j}-halo" r="61" fill="none" stroke="{c}" stroke-width="2" opacity=".18"/><circle id="node-{j}-core" r="53" fill="url(#node-{j}-surface)" stroke="{c}" stroke-width="1.5"/><path d="M-44 -20 C-34 -43 -7 -55 20 -44" fill="none" stroke="#eef0ff" stroke-width="1.6" opacity=".5"/><path id="node-{j}-icon" d="{icon}" fill="none" stroke="#eef0ff" stroke-width="2.5"/><text id="node-{j}-label" x="0" y="76" text-anchor="middle" fill="#e1e4ff" font-family="Arial, sans-serif" font-size="15">{escape(label)}</text><circle id="node-{j}-terminal" cx="0" cy="53" r="3" fill="{c}"/></g>')
     return ''.join(parts)
 
 

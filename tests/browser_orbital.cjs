@@ -109,9 +109,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           await card.scrollIntoViewIfNeeded();
           await p.waitForFunction(k => document.querySelector('#'+k+' .project-art').classList.contains('is-project-visible'),kind);
           const evidence = await card.evaluate(el => {
-            const panel = el.querySelector('[id$="-node-1-halo"] + rect');
-            const icon = el.querySelector('[id$="-node-1-halo"] ~ path');
-            const nodes = [1,2,3].map(i => el.querySelector('[id$="-node-'+i+'-halo"] + rect'));
+            const panel = el.querySelector('circle[id$="-node-1-core"]');
+            const icon = el.querySelector('[id$="-node-1-icon"]');
+            const nodes = [1,2,3].map(i => el.querySelector('circle[id$="-node-'+i+'-core"]'));
             const animations = nodes.map(n => n.getAnimations()[0]);
             const iconAnimation = icon.getAnimations()[0];
             const signal = el.querySelector('[id$="-signal-1"]').getAnimations()[0];
@@ -120,7 +120,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
             const duration = animations[0].effect.getTiming().duration;
             const sample = t => {
               for (const a of [...animations,iconAnimation,signal]) a.currentTime=t*duration;
-              return {fills:nodes.map(n=>getComputedStyle(n).fill),
+              return {brightness:nodes.map(n=>getComputedStyle(n).filter),
                 icon:getComputedStyle(icon).strokeWidth};
             };
             const phases = [0.14, 0.473333, 0.806666].map(sample);
@@ -130,8 +130,9 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
           assert.equal(evidence.play,'running');
           assert.equal(evidence.duration,{k8s:18000,infra:21000,fastapi:24000}[kind]);
           for (let i=0;i<3;i++) {
-            const fills=evidence.phases[i].fills;
-            assert.notEqual(fills[i],fills[(i+1)%3],kind+' sequential node activation');
+            const brightness=evidence.phases[i].brightness;
+            assert.equal(brightness[i],'brightness(1.38)',kind+' active sphere');
+            assert.equal(brightness[(i+1)%3],'brightness(0.92)',kind+' inactive sphere');
           }
           assert.notEqual(evidence.phases[0].icon,evidence.idle.icon,kind+' icon changes');
           assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);

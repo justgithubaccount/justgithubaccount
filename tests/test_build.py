@@ -223,6 +223,25 @@ class BuildTests(unittest.TestCase):
             self.assertEqual(len(root.findall('.//' + ns + 'a')), 0)
             self.assertIn(f'id="project-{kind}-signal-1"', inline)
             self.assertIn(f'id="project-{kind}-node-3-halo"', inline)
+            # All three project nodes use the same spherical grammar. The
+            # original geometry, links and project-specific icons remain.
+            for j in range(1, 4):
+                prefix = f'project-{kind}-node-{j}'
+                core = root.find('.//' + ns + 'circle[@id="' + prefix + '-core"]')
+                halo = root.find('.//' + ns + 'circle[@id="' + prefix + '-halo"]')
+                surface = root.find('.//' + ns + 'radialGradient[@id="' + prefix + '-surface"]')
+                icon = root.find('.//' + ns + 'path[@id="' + prefix + '-icon"]')
+                label = root.find('.//' + ns + 'text[@id="' + prefix + '-label"]')
+                self.assertIsNotNone(core)
+                self.assertIsNotNone(halo)
+                self.assertIsNotNone(surface)
+                self.assertIsNotNone(icon)
+                self.assertIsNotNone(label)
+                self.assertEqual(core.attrib['fill'], 'url(#' + prefix + '-surface)')
+                self.assertEqual(core.attrib['r'], '53')
+                self.assertEqual(halo.attrib['r'], '61')
+                self.assertEqual(label.attrib['y'], '76')
+                self.assertIsNone(root.find('.//' + ns + 'rect[@id="' + prefix + '-halo"]'))
         self.assertEqual(len({self.b.art.project_core(p['id']) for p in self.data['projects']}), 3)
 
     def test_interactive_svg_chatgpt_handoff_is_public_only(self):
