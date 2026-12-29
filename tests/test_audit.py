@@ -284,6 +284,19 @@ class AuditTests(unittest.TestCase):
                     p.write_text(p.read_text().replace(tag, replacement))
                 self.mutate_export(mutate)
 
+    def test_only_the_exact_chat_widget_is_allowed_on_the_main_page(self):
+        page = build.website(self.data)
+        tag = next(line.strip() for line in page.splitlines() if 'widget.v1.js' in line)
+        audit.Page().feed(tag.join(('<html><body>', '</body></html>')))
+        for bad in (tag.replace('app.vastcx.com', 'evil.example'),
+                    tag.replace('wk_z-', 'wk_y-'),
+                    tag.replace(' async', ' async onload="alert(1)"'),
+                    tag + tag):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                audit.Page().feed('<html><body>' + bad)
+        with self.assertRaisesRegex(ValueError, 'main page body'):
+            audit.Page(study=True).feed('<html><body>' + tag)
+
     def test_script_tampering_is_rejected_even_with_rehashed_inventory(self):
         def mutate(out):
             p = out / 'assets/orbital.js'
